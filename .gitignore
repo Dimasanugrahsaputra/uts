@@ -12,3 +12,10 @@ src/node_modules/
 src/.env
 .github-token
 .github-user
+.github-token
+.github-user
+.env
+/vendor
+/node_modules
+/public/build
+/storage/*.key
