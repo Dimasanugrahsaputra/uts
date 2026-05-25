@@ -37,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+
             ->resources([
                 SkillResource::class,
                 ProjectResource::class,
@@ -44,20 +45,26 @@ class AdminPanelProvider extends PanelProvider
                 ContactResource::class,
                 UserResource::class,
             ])
+
             ->pages([
                 Pages\Dashboard::class,
             ])
+
             ->widgets([
                 Widgets\AccountWidget::class,
                 Widgets\FilamentInfoWidget::class,
             ])
+
             ->navigationGroups([
                 NavigationGroup::make()
-                    ->label('Portfolio'),
+                    ->label('Portfolio')
+                    ->collapsed(false),
 
                 NavigationGroup::make()
-                    ->label('System'),
+                    ->label('Administration')
+                    ->collapsed(false),
             ])
+
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -69,6 +76,7 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+
             ->authMiddleware([
                 Authenticate::class,
             ]);
