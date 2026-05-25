@@ -18,21 +18,30 @@ class SkillResource extends Resource
 
     protected static ?string $navigationLabel = 'Skills';
 
+    protected static ?string $modelLabel = 'Skill';
+
+    protected static ?string $pluralModelLabel = 'Skills';
+
+    protected static ?string $navigationGroup = 'Portfolio';
+
     protected static ?int $navigationSort = 1;
 
     public static function form(Form $form): Form
     {
-        return $form->schema([
-            Forms\Components\TextInput::make('name')
-                ->label('Skill Name')
-                ->required()
-                ->maxLength(255),
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('name')
+                    ->label('Skill Name')
+                    ->required()
+                    ->maxLength(255),
 
-            Forms\Components\Textarea::make('description')
-                ->label('Description')
-                ->rows(4)
-                ->columnSpanFull(),
-        ]);
+                Forms\Components\Textarea::make('description')
+                    ->label('Description')
+                    ->required()
+                    ->rows(5)
+                    ->maxLength(1000)
+                    ->columnSpanFull(),
+            ]);
     }
 
     public static function table(Table $table): Table
@@ -46,21 +55,30 @@ class SkillResource extends Resource
 
                 Tables\Columns\TextColumn::make('description')
                     ->label('Description')
-                    ->limit(50),
+                    ->limit(50)
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created At')
                     ->dateTime('d M Y H:i')
                     ->sortable(),
             ])
-            ->defaultSort('created_at', 'desc')
+            ->filters([
+                //
+            ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->label('Edit'),
+
+                Tables\Actions\DeleteAction::make()
+                    ->label('Delete'),
             ])
             ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
-            ]);
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getPages(): array
