@@ -9,8 +9,15 @@ class Skill extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'name',
-        'description',
-    ];
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'level' => 'integer',
+            'sort_order' => 'integer',
+            'order' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
 }

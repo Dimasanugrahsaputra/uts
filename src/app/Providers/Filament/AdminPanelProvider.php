@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Admin\Resources\ContactResource;
+use App\Filament\Admin\Resources\ProfileResource;
 use App\Filament\Admin\Resources\ProjectProgressResource;
 use App\Filament\Admin\Resources\ProjectResource;
 use App\Filament\Admin\Resources\SkillResource;
@@ -39,9 +40,10 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             ->resources([
-                SkillResource::class,
+                ProfileResource::class,
                 ProjectResource::class,
                 ProjectProgressResource::class,
+                SkillResource::class,
                 ContactResource::class,
                 UserResource::class,
             ])
@@ -52,7 +54,6 @@ class AdminPanelProvider extends PanelProvider
 
             ->widgets([
                 Widgets\AccountWidget::class,
-                Widgets\FilamentInfoWidget::class,
             ])
 
             ->navigationGroups([

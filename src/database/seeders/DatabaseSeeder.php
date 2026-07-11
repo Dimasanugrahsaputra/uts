@@ -8,28 +8,69 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->seedAdminUser();
+        $this->seedRoles();
+        $this->seedUsers();
         $this->seedProfile();
         $this->seedSkills();
         $this->seedProjects();
         $this->seedProjectProgress();
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
-    private function seedAdminUser(): void
+    private function seedRoles(): void
     {
-        User::query()->updateOrCreate(
-            ['email' => 'admin@gmail.com'],
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Role::query()->firstOrCreate([
+            'name' => 'super_admin',
+            'guard_name' => 'web',
+        ]);
+
+        Role::query()->firstOrCreate([
+            'name' => 'user',
+            'guard_name' => 'web',
+        ]);
+    }
+
+    private function seedUsers(): void
+    {
+        if (! Schema::hasTable('users')) {
+            return;
+        }
+
+        $admin = User::query()->updateOrCreate(
             [
-                'name' => 'Admin',
+                'email' => 'admin@admin.com',
+            ],
+            [
+                'name' => 'Super Admin',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
         );
+
+        $admin->syncRoles(['super_admin']);
+
+        $user = User::query()->updateOrCreate(
+            [
+                'email' => 'user@admin.com',
+            ],
+            [
+                'name' => 'User Account',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $user->syncRoles(['user']);
     }
 
     private function seedProfile(): void
@@ -39,19 +80,18 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->upsertById('profiles', 1, [
-            'name' => 'Dimas Anugrah Saputra',
-            'full_name' => 'Dimas Anugrah Saputra',
-            'headline' => 'UI/UX Designer',
-            'short_bio' => 'Saya Adalah UI/UX',
-            'bio' => 'Saya Adalah UI/UX',
-            'about' => 'Saya Adalah Mahasiswa Semester 4 Universitas Esa Unggul',
-            'email' => 'mikoavrel@gmail.com',
-            'phone' => '089501907751',
-            'location' => 'Tangerang',
-            'github_url' => 'https://github.com/Dimasanugrahsaputra',
-            'instagram_url' => 'https://www.instagram.com/dmsangrhh?igsh=MW1nbXpzOGhqc3Y2NA%3D%3D&utm_source=qr',
-            'avatar_path' => 'images/profile.jpg',
-        ]);
+    'name' => 'Dimas Anugrah Saputra',
+    'full_name' => 'Dimas Anugrah Saputra',
+    'headline' => 'UI/UX Designer',
+    'short_bio' => 'Saya Adalah UI/UX',
+    'bio' => 'Saya Adalah UI/UX',
+    'about' => 'Saya Adalah Mahasiswa Semester 4 Universitas Esa Unggul',
+    'email' => 'mikoavrel@gmail.com',
+    'phone' => '089501907751',
+    'location' => 'Tangerang',
+    'github_url' => 'https://github.com/Dimasanugrahsaputra',
+    'instagram_url' => 'https://www.instagram.com/dmsangrhh',
+]);
     }
 
     private function seedSkills(): void
@@ -104,7 +144,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($skills as $skill) {
-            $this->upsertById('skills', $skill['id'], $skill);
+            $this->upsertById(
+                table: 'skills',
+                id: $skill['id'],
+                data: $skill,
+            );
         }
     }
 
@@ -157,7 +201,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($projects as $project) {
-            $this->upsertById('projects', $project['id'], $project);
+            $this->upsertById(
+                table: 'projects',
+                id: $project['id'],
+                data: $project,
+            );
         }
     }
 
@@ -195,7 +243,11 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($progresses as $progress) {
-            $this->upsertById('project_progress', $progress['id'], $progress);
+            $this->upsertById(
+                table: 'project_progress',
+                id: $progress['id'],
+                data: $progress,
+            );
         }
     }
 
@@ -205,20 +257,24 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
+        $columns = Schema::getColumnListing($table);
+        $exists = DB::table($table)->where('id', $id)->exists();
         $now = Carbon::now();
 
         $data['id'] = $id;
-        $data['created_at'] = $now;
         $data['updated_at'] = $now;
 
-        $columns = Schema::getColumnListing($table);
+        if (! $exists) {
+            $data['created_at'] = $now;
+        }
 
         $filteredData = collect($data)
             ->only($columns)
             ->toArray();
 
-        if (! in_array('id', $columns)) {
+        if (! in_array('id', $columns, true)) {
             DB::table($table)->insert($filteredData);
+
             return;
         }
 

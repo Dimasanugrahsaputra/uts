@@ -1,5 +1,47 @@
-<div>
+@php
+    $fullName = $profile?->full_name
+        ?: $profile?->name
+        ?: 'Dimas Anugrah Saputra';
+
+    $displayName = $profile?->display_name
+        ?: $profile?->name
+        ?: 'Dimas';
+
+    $logoText = $profile?->logo_text
+        ?: $displayName;
+
+    $role = $profile?->role
+        ?: 'Mahasiswa';
+
+    $headline = $profile?->headline
+        ?: 'UI/UX Designer';
+
+    $shortBio = $profile?->short_bio
+        ?: $profile?->bio
+        ?: 'Saya adalah mahasiswa yang memiliki ketertarikan pada pengembangan aplikasi web.';
+
+    $about = $profile?->about
+        ?: $profile?->bio
+        ?: $shortBio;
+@endphp
+
+<div class="portfolio-page">
     <style>
+        :root {
+            --background: #020617;
+            --background-soft: #071025;
+            --card: rgba(15, 23, 42, 0.78);
+            --card-solid: #0f172a;
+            --border: #243147;
+            --border-light: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --cyan: #22d3ee;
+            --cyan-light: #67e8f9;
+            --blue: #3b82f6;
+            --purple: #8b5cf6;
+        }
+
         * {
             box-sizing: border-box;
         }
@@ -10,508 +52,632 @@
 
         body {
             margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #020617;
-            color: #f8fafc;
+            background: var(--background);
+            color: var(--text);
+            font-family:
+                Inter,
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
         }
 
         a {
-            text-decoration: none;
             color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        .portfolio-page {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background:
+                radial-gradient(
+                    circle at 80% 15%,
+                    rgba(34, 211, 238, 0.08),
+                    transparent 28%
+                ),
+                var(--background);
         }
 
         .container {
-            width: min(1180px, 90%);
-            margin: 0 auto;
+            width: min(1180px, calc(100% - 40px));
+            margin-inline: auto;
         }
 
         .navbar {
             position: sticky;
             top: 0;
             z-index: 50;
-            background: rgba(2, 6, 23, 0.9);
-            backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+            background: rgba(2, 6, 23, 0.93);
+            backdrop-filter: blur(18px);
         }
 
         .navbar-inner {
-            height: 86px;
+            min-height: 84px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 30px;
         }
 
-        .logo {
-            font-size: 30px;
+        .brand {
+            font-size: 29px;
             font-weight: 900;
-            color: #ffffff;
-            letter-spacing: 0.5px;
+            letter-spacing: -0.04em;
         }
 
-        .nav-menu {
+        .brand-accent {
+            color: var(--cyan);
+        }
+
+        .navigation {
             display: flex;
-            gap: 32px;
-            color: #cbd5e1;
-            font-size: 16px;
-            font-weight: 700;
+            align-items: center;
+            gap: 34px;
         }
 
-        .nav-menu a:hover {
-            color: #22d3ee;
+        .navigation a {
+            color: #cbd5e1;
+            font-size: 15px;
+            font-weight: 700;
+            transition: color 180ms ease;
+        }
+
+        .navigation a:hover {
+            color: var(--cyan);
+        }
+
+        section {
+            scroll-margin-top: 84px;
         }
 
         .hero {
-            min-height: calc(100vh - 86px);
-            display: flex;
-            align-items: center;
-            background:
-                radial-gradient(circle at 78% 55%, rgba(34, 211, 238, 0.14), transparent 30%),
-                radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.16), transparent 35%),
-                #020617;
+            position: relative;
+            overflow: hidden;
         }
 
-        .hero-grid {
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(
+                    circle at 74% 44%,
+                    rgba(34, 211, 238, 0.14),
+                    transparent 28%
+                ),
+                radial-gradient(
+                    circle at 18% 78%,
+                    rgba(59, 130, 246, 0.14),
+                    transparent 32%
+                );
+        }
+
+        .hero-inner {
+            position: relative;
+            min-height: calc(100vh - 84px);
             display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-columns: minmax(0, 1.15fr) minmax(330px, 0.85fr);
             align-items: center;
             gap: 70px;
-            padding: 90px 0;
+            padding-block: 72px;
         }
 
-        .badge {
+        .headline-badge {
             display: inline-flex;
-            padding: 12px 20px;
-            border: 1px solid rgba(34, 211, 238, 0.4);
+            align-items: center;
+            min-height: 46px;
+            padding: 0 20px;
+            border: 1px solid rgba(34, 211, 238, 0.48);
             border-radius: 999px;
-            background: rgba(34, 211, 238, 0.08);
-            color: #67e8f9;
-            font-weight: 900;
-            letter-spacing: 5px;
-            text-transform: uppercase;
+            background: rgba(34, 211, 238, 0.05);
+            color: var(--cyan-light);
             font-size: 13px;
-            margin-bottom: 28px;
+            font-weight: 800;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
         }
 
-        .hero h1 {
-            font-size: clamp(52px, 7vw, 90px);
-            line-height: 1.05;
-            margin: 0 0 26px;
-            color: #ffffff;
+        .hero-title {
+            max-width: 720px;
+            margin: 32px 0 0;
+            color: var(--text);
+            font-size: clamp(54px, 6.2vw, 88px);
+            font-weight: 900;
+            line-height: 1.06;
+            letter-spacing: -0.055em;
         }
 
-        .hero h1 span {
-            color: #22d3ee;
+        .hero-title-accent {
+            display: block;
+            color: var(--cyan);
+        }
+
+        .hero-headline {
+            max-width: 660px;
+            margin: 26px 0 0;
+            color: var(--cyan-light);
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.5;
         }
 
         .hero-description {
-            color: #dbeafe;
-            font-size: 22px;
+            max-width: 660px;
+            margin: 14px 0 0;
+            color: #cbd5e1;
+            font-size: 18px;
             line-height: 1.8;
-            max-width: 760px;
-            margin-bottom: 38px;
         }
 
-        .hero-buttons {
+        .button-group {
             display: flex;
-            gap: 18px;
             flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 34px;
         }
 
-        .btn-primary,
-        .btn-secondary {
+        .button {
+            min-height: 56px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 58px;
             padding: 0 30px;
-            border-radius: 16px;
-            font-size: 17px;
-            font-weight: 900;
-            transition: 0.2s;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            font-weight: 800;
+            transition:
+                transform 180ms ease,
+                border-color 180ms ease,
+                background 180ms ease;
         }
 
-        .btn-primary {
-            background: #22d3ee;
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .button-primary {
+            background: var(--cyan);
             color: #020617;
-            box-shadow: 0 18px 50px rgba(34, 211, 238, 0.22);
+            box-shadow: 0 14px 35px rgba(34, 211, 238, 0.2);
         }
 
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            background: #67e8f9;
+        .button-primary:hover {
+            background: var(--cyan-light);
         }
 
-        .btn-secondary {
-            border: 1px solid rgba(148, 163, 184, 0.28);
-            color: #ffffff;
-            background: rgba(15, 23, 42, 0.35);
+        .button-secondary {
+            border-color: var(--border-light);
+            background: rgba(15, 23, 42, 0.42);
+            color: var(--text);
         }
 
-        .btn-secondary:hover {
-            transform: translateY(-3px);
-            border-color: #22d3ee;
-            color: #22d3ee;
+        .button-secondary:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
         }
 
-        .social-links {
+        .social-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 12px;
             margin-top: 28px;
         }
 
-        .social-links a,
-        .social-links span {
-            padding: 10px 16px;
+        .social-link,
+        .social-label {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            padding: 0 16px;
+            border: 1px solid var(--border);
             border-radius: 999px;
             color: #cbd5e1;
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(148, 163, 184, 0.18);
             font-size: 14px;
             font-weight: 700;
+            transition:
+                color 180ms ease,
+                border-color 180ms ease;
         }
 
-        .social-links a:hover {
-            color: #020617;
-            background: #22d3ee;
+        .social-link:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
         }
 
-        .profile-wrapper {
+        .hero-image-column {
             display: flex;
-            justify-content: center;
+            justify-content: flex-end;
         }
 
-        .profile-card {
-            width: 370px;
-            height: 460px;
-            padding: 10px;
-            border-radius: 34px;
-            background: linear-gradient(145deg, #22d3ee, #2563eb, #7c3aed);
-            box-shadow: 0 30px 90px rgba(34, 211, 238, 0.2);
-        }
-
-        .profile-inner {
-            width: 100%;
-            height: 100%;
-            border-radius: 28px;
-            overflow: hidden;
-            background: #0f172a;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .profile-inner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .profile-placeholder {
-            width: 100%;
-            height: 100%;
-            display: none;
+        .avatar-frame {
+            position: relative;
+            width: min(100%, 390px);
+            aspect-ratio: 4 / 5;
+            display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 120px;
-            font-weight: 900;
-            color: #22d3ee;
-            background: linear-gradient(145deg, #0f172a, #020617);
+            overflow: hidden;
+            border: 9px solid var(--cyan);
+            border-right-color: var(--blue);
+            border-bottom-color: var(--purple);
+            border-radius: 42px;
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(15, 23, 42, 1),
+                    rgba(7, 16, 37, 1)
+                );
+            box-shadow:
+                0 0 80px rgba(34, 211, 238, 0.2),
+                0 30px 80px rgba(0, 0, 0, 0.3);
         }
 
-        .section {
-            padding: 110px 0;
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .avatar-initial {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyan);
+            font-size: 112px;
+            font-weight: 900;
+        }
+
+        .content-section {
+            padding-block: 100px;
+        }
+
+        .content-section-alt {
+            border-top: 1px solid rgba(51, 65, 85, 0.55);
+            border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+            background: rgba(7, 16, 37, 0.62);
+        }
+
+        .section-label {
+            margin: 0;
+            color: var(--cyan);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
         }
 
         .section-title {
-            margin-bottom: 50px;
-        }
-
-        .section-subtitle {
-            color: #22d3ee;
-            font-size: 15px;
+            margin: 14px 0 0;
+            font-size: clamp(36px, 5vw, 52px);
             font-weight: 900;
-            letter-spacing: 6px;
-            text-transform: uppercase;
-            margin-bottom: 16px;
+            line-height: 1.16;
+            letter-spacing: -0.04em;
         }
 
-        .section-title h2 {
-            font-size: clamp(34px, 4vw, 54px);
-            margin: 0;
-            color: #ffffff;
-        }
-
-        .about-box {
-            padding: 34px;
-            border-radius: 28px;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.16);
+        .section-description {
+            max-width: 820px;
+            margin: 24px 0 0;
             color: #cbd5e1;
-            font-size: 20px;
-            line-height: 1.8;
+            font-size: 18px;
+            line-height: 1.9;
+            white-space: pre-line;
         }
 
-        .profile-detail {
+        .section-header {
+            margin-bottom: 48px;
+        }
+
+        .card-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 18px;
-            margin-top: 24px;
-        }
-
-        .profile-detail-item {
-            padding: 18px;
-            border-radius: 18px;
-            background: rgba(2, 6, 23, 0.5);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-        }
-
-        .profile-detail-item strong {
-            display: block;
-            color: #22d3ee;
-            margin-bottom: 6px;
-            font-size: 14px;
-        }
-
-        .profile-detail-item span,
-        .profile-detail-item a {
-            color: #e2e8f0;
-            word-break: break-word;
-        }
-
-        .profile-detail-item a:hover {
-            color: #22d3ee;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 24px;
         }
 
         .card {
-            padding: 30px;
-            border-radius: 26px;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-            transition: 0.2s;
+            height: 100%;
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: var(--card);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.14);
+            transition:
+                transform 180ms ease,
+                border-color 180ms ease;
         }
 
         .card:hover {
-            transform: translateY(-6px);
-            border-color: rgba(34, 211, 238, 0.55);
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+            transform: translateY(-5px);
+            border-color: rgba(34, 211, 238, 0.6);
         }
 
-        .card h3 {
-            font-size: 25px;
-            margin: 0 0 16px;
-            color: #ffffff;
-        }
-
-        .card p {
-            color: #cbd5e1;
-            font-size: 17px;
-            line-height: 1.75;
+        .card-title {
             margin: 0;
+            font-size: 23px;
+            font-weight: 850;
         }
 
-        .project-grid {
-            grid-template-columns: repeat(2, 1fr);
+        .card-description {
+            margin: 16px 0 0;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .skill-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .skill-percentage {
+            color: var(--cyan);
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            margin-top: 24px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: #1e293b;
+        }
+
+        .progress-value {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(
+                90deg,
+                var(--cyan),
+                var(--blue),
+                var(--purple)
+            );
         }
 
         .project-card {
-            min-height: 280px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
         }
 
-        .project-link {
-            margin-top: 26px;
-            display: inline-flex;
-            width: fit-content;
-            padding: 14px 24px;
-            border-radius: 14px;
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            font-weight: 900;
-            color: #ffffff;
-        }
-
-        .project-link:hover {
-            color: #020617;
-            background: #22d3ee;
-            border-color: #22d3ee;
-        }
-
-        .progress-item {
-            margin-bottom: 28px;
-        }
-
-        .progress-header {
+        .project-icon {
+            width: 58px;
+            height: 58px;
             display: flex;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 12px;
-            font-weight: 900;
-            color: #ffffff;
-            font-size: 18px;
-        }
-
-        .progress-bar {
-            height: 14px;
-            border-radius: 999px;
-            background: #1e293b;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #22d3ee, #2563eb);
-        }
-
-        .contact-grid {
-            display: grid;
-            grid-template-columns: 0.9fr 1.1fr;
-            gap: 28px;
-        }
-
-        .contact-info {
-            padding: 34px;
-            border-radius: 28px;
-            background: linear-gradient(145deg, rgba(34, 211, 238, 0.16), rgba(37, 99, 235, 0.1));
-            border: 1px solid rgba(34, 211, 238, 0.2);
-        }
-
-        .contact-info h3 {
-            font-size: 32px;
-            margin: 0 0 16px;
-        }
-
-        .contact-info p {
-            color: #cbd5e1;
-            font-size: 18px;
-            line-height: 1.8;
-        }
-
-        .form-card {
-            padding: 34px;
-            border-radius: 28px;
-            background: rgba(15, 23, 42, 0.72);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 9px;
-            font-weight: 900;
-            color: #e2e8f0;
-        }
-
-        .form-control {
-            width: 100%;
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            background: #020617;
-            color: #ffffff;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
             border-radius: 15px;
-            padding: 16px 18px;
-            font-size: 16px;
-            outline: none;
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--cyan);
+            font-size: 25px;
+            font-weight: 900;
         }
 
-        .form-control:focus {
-            border-color: #22d3ee;
+        .project-description {
+            flex: 1;
         }
 
-        textarea.form-control {
-            min-height: 150px;
-            resize: vertical;
+        .project-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
         }
 
-        .error {
-            color: #fb7185;
+        .small-button {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 17px;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            color: var(--text);
             font-size: 14px;
-            margin-top: 7px;
+            font-weight: 800;
+            transition:
+                color 180ms ease,
+                border-color 180ms ease,
+                background 180ms ease;
         }
 
-        .success-alert {
-            padding: 16px 18px;
-            border-radius: 16px;
-            background: rgba(34, 197, 94, 0.12);
-            border: 1px solid rgba(34, 197, 94, 0.25);
-            color: #86efac;
-            margin-bottom: 18px;
-            font-weight: 700;
+        .small-button-primary {
+            border-color: var(--cyan);
+            background: var(--cyan);
+            color: #020617;
         }
 
-        .footer {
-            padding: 34px 0;
-            border-top: 1px solid rgba(148, 163, 184, 0.14);
-            color: #94a3b8;
+        .small-button:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .small-button-primary:hover {
+            color: #020617;
+            background: var(--cyan-light);
+        }
+
+        .progress-list {
+            display: grid;
+            gap: 22px;
+        }
+
+        .progress-card {
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: var(--card);
+        }
+
+        .progress-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .progress-card-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 850;
+        }
+
+        .status {
+            display: inline-flex;
+            margin-top: 9px;
+            color: var(--cyan);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .progress-number {
+            flex-shrink: 0;
+            color: var(--cyan);
+            font-size: 27px;
+            font-weight: 900;
+        }
+
+        .empty-state {
+            padding: 50px 24px;
+            border: 1px dashed var(--border-light);
+            border-radius: 22px;
+            color: var(--muted);
             text-align: center;
         }
 
+        .contact-box {
+            padding: 56px;
+            overflow: hidden;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 30px;
+            background:
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(59, 130, 246, 0.14),
+                    transparent 30%
+                ),
+                linear-gradient(
+                    135deg,
+                    rgba(34, 211, 238, 0.1),
+                    rgba(59, 130, 246, 0.04)
+                );
+        }
+
+        .footer {
+            padding-block: 34px;
+            border-top: 1px solid rgba(51, 65, 85, 0.55);
+            color: #64748b;
+            text-align: center;
+            font-size: 14px;
+        }
+
         @media (max-width: 980px) {
-            .hero-grid,
-            .contact-grid {
+            .hero-inner {
                 grid-template-columns: 1fr;
+                gap: 60px;
             }
 
-            .hero-grid {
-                text-align: center;
-            }
-
-            .hero-buttons,
-            .social-links {
+            .hero-image-column {
                 justify-content: center;
             }
 
-            .profile-card {
-                width: 300px;
-                height: 370px;
-            }
-
-            .grid,
-            .project-grid,
-            .profile-detail {
-                grid-template-columns: 1fr;
+            .card-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 740px) {
+            .container {
+                width: min(100% - 28px, 1180px);
+            }
+
             .navbar-inner {
-                height: auto;
-                padding: 22px 0;
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 18px;
+                min-height: 72px;
             }
 
-            .nav-menu {
-                gap: 16px;
-                flex-wrap: wrap;
-                font-size: 14px;
+            .brand {
+                font-size: 24px;
             }
 
-            .hero {
+            .navigation {
+                display: none;
+            }
+
+            .hero-inner {
                 min-height: auto;
+                padding-block: 62px;
             }
 
-            .hero-grid {
-                padding: 70px 0;
+            .headline-badge {
+                font-size: 11px;
+                letter-spacing: 0.22em;
+            }
+
+            .hero-title {
+                font-size: clamp(45px, 14vw, 64px);
+            }
+
+            .hero-headline {
+                font-size: 20px;
+            }
+
+            .hero-description {
+                font-size: 16px;
+            }
+
+            .button {
+                width: 100%;
+            }
+
+            .avatar-frame {
+                width: min(100%, 340px);
+            }
+
+            .content-section {
+                padding-block: 76px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-box {
+                padding: 34px 24px;
+            }
+
+            .progress-card-header {
+                flex-direction: column;
             }
         }
     </style>
 
     <header class="navbar">
         <div class="container navbar-inner">
-            <a href="#home" class="logo">Dimas Portfolio</a>
+            <a href="#home" class="brand">
+                {{ $logoText }}
+                <span class="brand-accent">Portfolio</span>
+            </a>
 
-            <nav class="nav-menu">
+            <nav class="navigation">
                 <a href="#about">About</a>
                 <a href="#skills">Skills</a>
                 <a href="#projects">Projects</a>
@@ -522,254 +688,369 @@
     </header>
 
     <main>
-        <section class="hero" id="home">
-            <div class="container hero-grid">
+        <section id="home" class="hero">
+            <div class="container hero-inner">
                 <div>
-                    <div class="badge">
-                        {{ $profile?->headline ?? 'UI/UX Designer' }}
-                    </div>
+                    <span class="headline-badge">
+                        {{ $role }}
+                    </span>
 
-                    <h1>
-                        Hi, I'm <span>{{ $profile?->full_name ?? 'Dimas Anugrah Saputra' }}</span>
+                    <h1 class="hero-title">
+                        Hi, I'm
+                        <span class="hero-title-accent">
+                            {{ $fullName }}
+                        </span>
                     </h1>
 
-                    <p class="hero-description">
-                        {{ $profile?->short_bio ?? 'Saya Adalah UI/UX' }}
+                    <p class="hero-headline">
+                        {{ $headline }}
                     </p>
 
-                    <div class="hero-buttons">
-                        <a href="#projects" class="btn-primary">View Projects</a>
-                        <a href="#contact" class="btn-secondary">Contact Me</a>
+                    <p class="hero-description">
+                        {{ $shortBio }}
+                    </p>
+
+                    <div class="button-group">
+                        <a href="#projects" class="button button-primary">
+                            View Projects
+                        </a>
+
+                        <a href="#contact" class="button button-secondary">
+                            Contact Me
+                        </a>
                     </div>
 
-                    <div class="social-links">
-                        @if ($profile?->github_url)
-                            <a href="{{ $profile->github_url }}" target="_blank">GitHub</a>
-                        @endif
-
-                        @if ($profile?->instagram_url)
-                            <a href="{{ $profile->instagram_url }}" target="_blank">Instagram</a>
-                        @endif
-
-                        @if ($profile?->email)
-                            <a href="mailto:{{ $profile->email }}">{{ $profile->email }}</a>
-                        @endif
-
-                        @if ($profile?->phone)
-                            <a href="tel:{{ $profile->phone }}">{{ $profile->phone }}</a>
-                        @endif
-
-                        @if ($profile?->location)
-                            <span>{{ $profile->location }}</span>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="profile-wrapper">
-                    <div class="profile-card">
-                        <div class="profile-inner">
-                            <img
-                                src="{{ asset($profile?->avatar_path ?? 'images/profile.jpg') }}"
-                                alt="Foto Profil Dimas"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    <div class="social-list">
+                        @if (filled($profile?->github_url))
+                            <a
+                                href="{{ $profile->github_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="social-link"
                             >
-                            <div class="profile-placeholder">D</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="about">
-            <div class="container">
-                <div class="section-title">
-                    <div class="section-subtitle">About</div>
-                    <h2>About Me</h2>
-                </div>
-
-                <div class="about-box">
-                    {{ $profile?->about ?? 'Saya Adalah Mahasiswa Semester 4 Universitas Esa Unggul' }}
-
-                    <div class="profile-detail">
-                        <div class="profile-detail-item">
-                            <strong>Email</strong>
-                            <a href="mailto:{{ $profile?->email ?? 'mikoavrel@gmail.com' }}">
-                                {{ $profile?->email ?? 'mikoavrel@gmail.com' }}
+                                GitHub
                             </a>
-                        </div>
-
-                        <div class="profile-detail-item">
-                            <strong>No Telepon</strong>
-                            <a href="tel:{{ $profile?->phone ?? '089501907751' }}">
-                                {{ $profile?->phone ?? '089501907751' }}
-                            </a>
-                        </div>
-
-                        <div class="profile-detail-item">
-                            <strong>Lokasi</strong>
-                            <span>{{ $profile?->location ?? 'Tangerang' }}</span>
-                        </div>
-
-                        <div class="profile-detail-item">
-                            <strong>GitHub</strong>
-                            <a href="{{ $profile?->github_url ?? 'https://github.com/Dimasanugrahsaputra' }}" target="_blank">
-                                GitHub Profile
-                            </a>
-                        </div>
-
-                        <div class="profile-detail-item">
-                            <strong>Instagram</strong>
-                            <a href="{{ $profile?->instagram_url ?? 'https://www.instagram.com/dmsangrhh' }}" target="_blank">
-                                Instagram Profile
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="skills">
-            <div class="container">
-                <div class="section-title">
-                    <div class="section-subtitle">Skills</div>
-                    <h2>My Skills</h2>
-                </div>
-
-                <div class="grid">
-                    @forelse ($skills as $skill)
-                        <div class="card">
-                            <h3>{{ $skill->name }}</h3>
-                            <p>{{ $skill->description }}</p>
-                        </div>
-                    @empty
-                        <div class="card">
-                            <h3>Belum ada skill</h3>
-                            <p>Silakan isi data skill dari admin Filament.</p>
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="projects">
-            <div class="container">
-                <div class="section-title">
-                    <div class="section-subtitle">Projects</div>
-                    <h2>My Projects</h2>
-                </div>
-
-                <div class="grid project-grid">
-                    @forelse ($projects as $project)
-                        <div class="card project-card">
-                            <div>
-                                <h3>{{ $project->title }}</h3>
-                                <p>{{ $project->description }}</p>
-                            </div>
-
-                            @if ($project->link)
-                                <a href="{{ $project->link }}" target="_blank" class="project-link">
-                                    View Project
-                                </a>
-                            @endif
-                        </div>
-                    @empty
-                        <div class="card">
-                            <h3>Belum ada project</h3>
-                            <p>Silakan isi data project dari admin Filament.</p>
-                        </div>
-                    @endforelse
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="progress">
-            <div class="container">
-                <div class="section-title">
-                    <div class="section-subtitle">Progress</div>
-                    <h2>Project Progress</h2>
-                </div>
-
-                <div class="card">
-                    @forelse ($progresses as $progress)
-                        <div class="progress-item">
-                            <div class="progress-header">
-                                <span>{{ $progress->title }}</span>
-                                <span>{{ $progress->percentage }}%</span>
-                            </div>
-
-                            <div class="progress-bar">
-                                <div class="progress-fill" style="width: {{ $progress->percentage }}%"></div>
-                            </div>
-
-                            @if ($progress->description)
-                                <p style="margin-top: 12px;">{{ $progress->description }}</p>
-                            @endif
-                        </div>
-                    @empty
-                        <p>Belum ada data progress. Silakan isi dari admin Filament.</p>
-                    @endforelse
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="contact">
-            <div class="container">
-                <div class="section-title">
-                    <div class="section-subtitle">Contact</div>
-                    <h2>Contact Me</h2>
-                </div>
-
-                <div class="contact-grid">
-                    <div class="contact-info">
-                        <h3>Let's Work Together</h3>
-                        <p>
-                            Silakan kirim pesan melalui form ini. Data pesan akan masuk ke admin panel Filament
-                            pada menu Contacts.
-                        </p>
-
-                        <p>
-                            Email: {{ $profile?->email ?? 'mikoavrel@gmail.com' }}<br>
-                            No Telepon: {{ $profile?->phone ?? '089501907751' }}<br>
-                            Lokasi: {{ $profile?->location ?? 'Tangerang' }}
-                        </p>
-                    </div>
-
-                    <div class="form-card">
-                        @if (session()->has('success'))
-                            <div class="success-alert">
-                                {{ session('success') }}
-                            </div>
                         @endif
 
-                        <form wire:submit.prevent="sendMessage">
-                            <div class="form-group">
-                                <label>Name</label>
-                                <input type="text" class="form-control" wire:model="name" placeholder="Your Name">
-                                @error('name')
-                                    <div class="error">{{ $message }}</div>
-                                @enderror
-                            </div>
+                        @if (filled($profile?->instagram_url))
+                            <a
+                                href="{{ $profile->instagram_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="social-link"
+                            >
+                                Instagram
+                            </a>
+                        @endif
 
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" class="form-control" wire:model="email" placeholder="Your Email">
-                                @error('email')
-                                    <div class="error">{{ $message }}</div>
-                                @enderror
-                            </div>
+                        @if (filled($profile?->email))
+                            <a
+                                href="mailto:{{ $profile->email }}"
+                                class="social-link"
+                            >
+                                {{ $profile->email }}
+                            </a>
+                        @endif
 
-                            <div class="form-group">
-                                <label>Message</label>
-                                <textarea class="form-control" wire:model="message" placeholder="Your Message"></textarea>
-                                @error('message')
-                                    <div class="error">{{ $message }}</div>
-                                @enderror
-                            </div>
+                        @if (filled($profile?->phone))
+                            <a
+                                href="tel:{{ preg_replace('/[^0-9+]/', '', $profile->phone) }}"
+                                class="social-link"
+                            >
+                                {{ $profile->phone }}
+                            </a>
+                        @endif
 
-                            <button type="submit" class="btn-primary" style="border: none; cursor: pointer;">
-                                Send Message
-                            </button>
-                        </form>
+                        @if (filled($profile?->location))
+                            <span class="social-label">
+                                {{ $profile->location }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+
+                <div class="hero-image-column">
+                    <div class="avatar-frame">
+                        @if (filled($avatarUrl))
+                            <img
+                                src="{{ $avatarUrl }}"
+                                alt="{{ $fullName }}"
+                                class="avatar-image"
+                            >
+                        @else
+                            <span class="avatar-initial">
+                                {{ $profileInitial }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="content-section content-section-alt">
+            <div class="container">
+                <p class="section-label">
+                    About Me
+                </p>
+
+                <h2 class="section-title">
+                    Tentang {{ $displayName }}
+                </h2>
+
+                <p class="section-description">
+                    {{ $about }}
+                </p>
+            </div>
+        </section>
+
+        <section id="skills" class="content-section">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-label">
+                        My Skills
+                    </p>
+
+                    <h2 class="section-title">
+                        Skills & Expertise
+                    </h2>
+                </div>
+
+                @if ($skills->isNotEmpty())
+                    <div class="card-grid">
+                        @foreach ($skills as $skill)
+                            @php
+                                $skillName = $skill->title
+                                    ?: $skill->name
+                                    ?: 'Skill';
+
+                                $skillLevel = min(
+                                    max((int) ($skill->level ?? 0), 0),
+                                    100
+                                );
+                            @endphp
+
+                            <article class="card">
+                                <div class="skill-heading">
+                                    <h3 class="card-title">
+                                        {{ $skillName }}
+                                    </h3>
+
+                                    @if ($skillLevel > 0)
+                                        <span class="skill-percentage">
+                                            {{ $skillLevel }}%
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if (filled($skill->description))
+                                    <p class="card-description">
+                                        {{ $skill->description }}
+                                    </p>
+                                @endif
+
+                                @if ($skillLevel > 0)
+                                    <div class="progress-track">
+                                        <div
+                                            class="progress-value"
+                                            style="width: {{ $skillLevel }}%"
+                                        ></div>
+                                    </div>
+                                @endif
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="empty-state">
+                        Data skill belum tersedia.
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <section id="projects" class="content-section content-section-alt">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-label">
+                        My Projects
+                    </p>
+
+                    <h2 class="section-title">
+                        Featured Projects
+                    </h2>
+                </div>
+
+                @if ($projects->isNotEmpty())
+                    <div class="card-grid">
+                        @foreach ($projects as $project)
+                            @php
+                                $projectTitle = $project->title
+                                    ?: $project->name
+                                    ?: 'Project';
+
+                                $projectUrl = $project->url
+                                    ?: $project->link;
+
+                                $repositoryUrl = $project->github_url
+                                    ?: $project->repository_url;
+                            @endphp
+
+                            <article class="card project-card">
+                                <div class="project-icon">
+                                    {{ strtoupper(substr($projectTitle, 0, 1)) }}
+                                </div>
+
+                                <h3 class="card-title">
+                                    {{ $projectTitle }}
+                                </h3>
+
+                                <p class="card-description project-description">
+                                    {{ $project->description ?: 'Deskripsi project belum tersedia.' }}
+                                </p>
+
+                                <div class="project-actions">
+                                    @if (filled($projectUrl) && $projectUrl !== '#')
+                                        <a
+                                            href="{{ $projectUrl }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="small-button small-button-primary"
+                                        >
+                                            Live Demo
+                                        </a>
+                                    @endif
+
+                                    @if (filled($repositoryUrl))
+                                        <a
+                                            href="{{ $repositoryUrl }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="small-button"
+                                        >
+                                            Repository
+                                        </a>
+                                    @endif
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="empty-state">
+                        Data project belum tersedia.
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <section id="progress" class="content-section">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-label">
+                        Project Progress
+                    </p>
+
+                    <h2 class="section-title">
+                        Current Progress
+                    </h2>
+                </div>
+
+                @if ($projectProgresses->isNotEmpty())
+                    <div class="progress-list">
+                        @foreach ($projectProgresses as $item)
+                            @php
+                                $progressTitle = $item->title
+                                    ?: $item->name
+                                    ?: 'Project';
+
+                                $percentage = min(
+                                    max(
+                                        (int) (
+                                            $item->percentage
+                                            ?? $item->progress
+                                            ?? 0
+                                        ),
+                                        0
+                                    ),
+                                    100
+                                );
+                            @endphp
+
+                            <article class="progress-card">
+                                <div class="progress-card-header">
+                                    <div>
+                                        <h3 class="progress-card-title">
+                                            {{ $progressTitle }}
+                                        </h3>
+
+                                        @if (filled($item->status))
+                                            <span class="status">
+                                                {{ $item->status }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    <span class="progress-number">
+                                        {{ $percentage }}%
+                                    </span>
+                                </div>
+
+                                @if (filled($item->description))
+                                    <p class="card-description">
+                                        {{ $item->description }}
+                                    </p>
+                                @endif
+
+                                <div class="progress-track">
+                                    <div
+                                        class="progress-value"
+                                        style="width: {{ $percentage }}%"
+                                    ></div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="empty-state">
+                        Data progress belum tersedia.
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        <section id="contact" class="content-section content-section-alt">
+            <div class="container">
+                <div class="contact-box">
+                    <p class="section-label">
+                        Contact
+                    </p>
+
+                    <h2 class="section-title">
+                        Mari bekerja sama
+                    </h2>
+
+                    <p class="section-description">
+                        Hubungi saya melalui email, WhatsApp, atau media sosial.
+                    </p>
+
+                    <div class="button-group">
+                        @if (filled($profile?->email))
+                            <a
+                                href="mailto:{{ $profile->email }}"
+                                class="button button-primary"
+                            >
+                                {{ $profile->email }}
+                            </a>
+                        @endif
+
+                        @if (filled($whatsappNumber))
+                            <a
+                                href="https://wa.me/{{ $whatsappNumber }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="button button-secondary"
+                            >
+                                WhatsApp
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -778,7 +1059,7 @@
 
     <footer class="footer">
         <div class="container">
-            © {{ date('Y') }} {{ $profile?->full_name ?? 'Dimas Anugrah Saputra' }}. All rights reserved.
+            © {{ now()->year }} {{ $fullName }}. All rights reserved.
         </div>
     </footer>
 </div>
